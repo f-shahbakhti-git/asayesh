@@ -393,9 +393,94 @@
       page-break-inside: avoid;
     }
 
+    /* Accordion Section Styles */
+    .accordion-header {
+      cursor: pointer;
+      user-select: none;
+      transition: filter 0.18s ease;
+    }
+    .accordion-header:hover {
+      filter: brightness(1.06);
+    }
+    .accordion-chevron {
+      transition: transform 0.25s ease;
+    }
+    .section-open .accordion-chevron {
+      transform: rotate(180deg);
+    }
+    .accordion-body {
+      display: none;
+    }
+    .section-open .accordion-body {
+      display: block;
+      animation: accFadeIn 0.22s ease-out;
+    }
+    @keyframes accFadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Official A4 Paged Media: Clean Header/Footer Margins, Page Numbers, ZERO Browser URL */
     @page {
       size: A4 portrait;
-      margin: 0 !important;
+      margin: 18mm 13mm 18mm 13mm;
+      @top-left {
+        content: "کاربرگ خودشناسی پیش از ازدواج";
+        font-family: 'Vazirmatn', Tahoma, Arial, sans-serif;
+        font-size: 8.5pt;
+        font-weight: 700;
+        color: #1e3a8a;
+        border-bottom: 0.75pt solid #cbd5e1;
+        padding-bottom: 4pt;
+        margin-bottom: 4pt;
+      }
+      @top-center {
+        content: "";
+        border-bottom: 0.75pt solid #cbd5e1;
+        padding-bottom: 4pt;
+        margin-bottom: 4pt;
+      }
+      @top-right {
+        content: "مرکز مشاوره آسایش زندگی • دکتر محمدحسن آسایش";
+        font-family: 'Vazirmatn', Tahoma, Arial, sans-serif;
+        font-size: 8pt;
+        color: #475569;
+        border-bottom: 0.75pt solid #cbd5e1;
+        padding-bottom: 4pt;
+        margin-bottom: 4pt;
+      }
+      @bottom-left {
+        content: "صفحه " counter(page) " از " counter(pages);
+        font-family: 'Vazirmatn', Tahoma, Arial, sans-serif;
+        font-size: 8.5pt;
+        font-weight: 700;
+        color: #1e3a8a;
+        border-top: 0.75pt solid #cbd5e1;
+        padding-top: 4pt;
+        margin-top: 4pt;
+      }
+      @bottom-center {
+        content: "";
+        border-top: 0.75pt solid #cbd5e1;
+        padding-top: 4pt;
+        margin-top: 4pt;
+      }
+      @bottom-right {
+        content: "پرونده رسمی مشاوره پیش از ازدواج • پروانه نظام روان‌شناسی: ۴۸۲۸";
+        font-family: 'Vazirmatn', Tahoma, Arial, sans-serif;
+        font-size: 8pt;
+        color: #64748b;
+        border-top: 0.75pt solid #cbd5e1;
+        padding-top: 4pt;
+        margin-top: 4pt;
+      }
+    }
+
+    @page :first {
+      margin-top: 12mm;
+      @top-left { content: none; border: none; }
+      @top-center { content: none; border: none; }
+      @top-right { content: none; border: none; }
     }
 
     @media print {
@@ -409,7 +494,7 @@
         margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
-        width: 210mm !important;
+        width: 100% !important;
       }
 
       #app-shell, #modal-overlay, #toast-container {
@@ -418,13 +503,17 @@
 
       #pdf-print-sheet {
         display: block !important;
-        width: 210mm !important;
+        width: 100% !important;
         margin: 0 auto !important;
       }
 
       .pdf-doc-root {
         width: 100% !important;
-        padding: 11mm 12mm 12mm 12mm !important;
+        padding: 0 !important;
+      }
+
+      .pdf-section {
+        margin-bottom: 14px !important;
       }
     }
   </style>
@@ -612,8 +701,17 @@
         </div>
 
         <!-- DYNAMIC FORM SECTIONS CONTAINER -->
-        <form id="premarital-form" novalidate class="space-y-6">
-          <div id="sections-container" class="space-y-6"></div>
+        <form id="premarital-form" novalidate class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-white/90 border border-slate-200 rounded-xl px-4 py-2.5 shadow-xs">
+            <div class="text-xs text-slate-600 font-semibold">
+              برای شروع، روی عنوان هر بخش کلیک کنید تا باز شود؛ پس از تکمیل و بستن هر بخش، بخش بعدی به‌صورت خودکار باز می‌شود.
+            </div>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+              <button type="button" id="btn-expand-all" class="px-2.5 py-1 rounded-lg border border-brand-200 bg-brand-50 text-brand-700 hover:bg-brand-100 text-[11px] font-bold transition cursor-pointer">باز کردن همه</button>
+              <button type="button" id="btn-collapse-all" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-[11px] font-bold transition cursor-pointer">بستن همه</button>
+            </div>
+          </div>
+          <div id="sections-container" class="space-y-3.5"></div>
 
           <!-- FINAL SUBMIT & PDF EXPORT CARD -->
           <section class="rounded-2xl bg-white border-2 border-brand-200 p-6 shadow-md">
@@ -804,12 +902,12 @@
           },
           {
             id: 'separation_reasons',
-            label: 'اگر نامزدی یا طلاق داشته‌اید بفرمایید دلایل جدایی چه بوده؟',
+            label: 'اگر نامزدی یا طلاق داشته‌اید، دلایل جدایی چه بوده است؟',
             type: 'textarea',
-            placeholder: 'دلایل جدایی را به صورت مختصر و شفاف شرح دهید...',
+            placeholder: 'در صورت داشتن سابقه نامزدی یا طلاق دلایل جدایی را شرح دهید (در غیر این صورت می‌توانید خالی بگذارید یا «نداشته‌ام» بنویسید)...',
             required: true,
             fullWidth: true,
-            showIf: (st) => {
+            requiredIf: (st) => {
               const mh = st.marital_history || [];
               return mh.includes('نامزدی قبلی داشتم') || mh.includes('ازدواج دوم است');
             }
@@ -818,10 +916,10 @@
             id: 'prev_children',
             label: 'آیا فرزندی از ازدواج قبلی دارید؟ تکلیف او چیست؟',
             type: 'textarea',
-            placeholder: 'تعداد، سن و وضعیت حضانت فرزند را توضیح دهید...',
+            placeholder: 'در صورت داشتن فرزند از ازدواج قبلی، تعداد، سن و وضعیت حضانت را بنویسید (در غیر این صورت می‌توانید خالی بگذارید یا «ندارم» بنویسید)...',
             required: true,
             fullWidth: true,
-            showIf: (st) => {
+            requiredIf: (st) => {
               const mh = st.marital_history || [];
               return mh.includes('فرزند دارم') || mh.includes('ازدواج دوم است');
             }
@@ -873,7 +971,8 @@
         id: 'sec4',
         num: 4,
         title: 'سؤال‌های اختصاصی آقایان',
-        showIf: (st) => st.gender !== 'خانم',
+        requiredIfSection: (st) => st.gender !== 'خانم',
+        genderTag: 'آقا',
         grid: true,
         fields: [
           { id: 'm_military_card', label: 'کارت پایان خدمت', type: 'radio', options: ['دارم', 'ندارم', 'سربازم'], required: true, fullWidth: true },
@@ -881,10 +980,10 @@
             id: 'm_military_details',
             label: 'چه سالی و کدام سازمان نظامی خدمت کردید؟',
             type: 'text',
-            placeholder: 'مثلاً: ۱۳۹۹ - ارتش / سپاه / نیروی انتظامی',
+            placeholder: 'مثلاً: ۱۳۹۹ - ارتش / سپاه / نیروی انتظامی (در صورت نداشتن کارت پایان خدمت اختیاری است)',
             required: true,
             fullWidth: true,
-            showIf: (st) => st.m_military_card === 'دارم' || st.m_military_card === 'سربازم'
+            requiredIf: (st) => st.m_military_card === 'دارم' || st.m_military_card === 'سربازم'
           },
           { id: 'm_housing', label: 'وضعیت مسکن', type: 'text', placeholder: 'مثلاً: مالک / مستأجر / منزل پدری', required: true },
           { id: 'm_car', label: 'وضعیت اتومبیل', type: 'text', placeholder: 'مثلاً: دارم (نوع خودرو) / ندارم', required: true },
@@ -913,10 +1012,11 @@
         id: 'sec5',
         num: 5,
         title: 'سوال‌های اختصاصی خانم‌ها',
-        showIf: (st) => st.gender !== 'آقا',
+        requiredIfSection: (st) => st.gender !== 'آقا',
+        genderTag: 'خانم',
         grid: true,
         fields: [
-          { id: 'f_status', label: 'دوشیزه یا زن', type: 'radio', options: ['دوشیزه', 'زن'], required: true, fullWidth: true },
+          { id: 'f_status', label: 'وضعیت دوشیزه یا متأهل بودن', type: 'radio', options: ['دوشیزه', 'متأهل / سابقه ازدواج (زن)'], required: true, fullWidth: true },
           { id: 'f_housing', label: 'وضعیت مسکن', type: 'text', placeholder: 'مثلاً: در منزل پدری / منزل مستقل', required: true },
           { id: 'f_car', label: 'وضعیت اتومبیل', type: 'text', placeholder: 'مثلاً: دارم / ندارم', required: true },
           { id: 'f_district', label: 'محل زندگی شما کدام منطقه شهر است؟', type: 'radio', options: ['منطقه مرفه', 'متوسط شهر', 'پایین شهر'], required: true, fullWidth: true },
@@ -954,45 +1054,51 @@
           },
           {
             id: 'disease_details',
-            label: 'نوع بیماری خاص خود را شرح دهید',
+            label: 'در صورت داشتن بیماری خاص، نوع آن را شرح دهید',
             type: 'textarea',
+            placeholder: 'در صورت نداشتن بیماری خاص، تکمیل این فیلد اختیاری است...',
             required: true,
-            showIf: (st) => st.has_disease === 'بله، بیماری خاص دارم'
+            requiredIf: (st) => st.has_disease === 'بله، بیماری خاص دارم'
           },
           {
             id: 'disease_curable',
-            label: 'در صورت داشتن، آیا درمان‌پذیر است؟',
+            label: 'در صورت داشتن بیماری، آیا درمان‌پذیر است؟',
             type: 'textarea',
+            placeholder: 'در صورت نداشتن بیماری خاص، تکمیل این فیلد اختیاری است...',
             required: true,
-            showIf: (st) => st.has_disease === 'بله، بیماری خاص دارم'
+            requiredIf: (st) => st.has_disease === 'بله، بیماری خاص دارم'
           },
           {
             id: 'disease_knowledge',
-            label: 'چقدر دربارهٔ بیماری خود اطلاعات دارید؟',
+            label: 'چقدر درباره بیماری خود اطلاعات دارید؟',
             type: 'textarea',
+            placeholder: 'در صورت نداشتن بیماری خاص، تکمیل این فیلد اختیاری است...',
             required: true,
-            showIf: (st) => st.has_disease === 'بله، بیماری خاص دارم'
+            requiredIf: (st) => st.has_disease === 'بله، بیماری خاص دارم'
           },
           {
             id: 'disease_coping',
             label: 'در صورت داشتن بیماری مزمن، با آن کنار آمده‌اید؟',
             type: 'textarea',
+            placeholder: 'در صورت نداشتن بیماری مزمن، تکمیل این فیلد اختیاری است...',
             required: true,
-            showIf: (st) => st.has_disease === 'بله، بیماری خاص دارم'
+            requiredIf: (st) => st.has_disease === 'بله، بیماری خاص دارم'
           },
           {
             id: 'disease_marriage_impact',
-            label: 'آیا بیماری شما مانعی برای ازدواج یا فرزندآوری شما محسوب می‌شود یا خیر؟ نظر پزشک در این باره چیست؟',
+            label: 'آیا بیماری شما مانعی برای ازدواج یا فرزندآوری محسوب می‌شود؟ نظر پزشک در این باره چیست؟',
             type: 'textarea',
+            placeholder: 'در صورت نداشتن بیماری خاص، تکمیل این فیلد اختیاری است...',
             required: true,
-            showIf: (st) => st.has_disease === 'بله، بیماری خاص دارم'
+            requiredIf: (st) => st.has_disease === 'بله، بیماری خاص دارم'
           },
           {
             id: 'disease_cost',
             label: 'هزینه‌های بیماری شما چقدر است؟',
             type: 'textarea',
+            placeholder: 'در صورت نداشتن بیماری خاص، تکمیل این فیلد اختیاری است...',
             required: true,
-            showIf: (st) => st.has_disease === 'بله، بیماری خاص دارم'
+            requiredIf: (st) => st.has_disease === 'بله، بیماری خاص دارم'
           },
           { id: 'family_diseases', label: 'آیا سایر اعضای خانواده بیماری خاصی دارند؟', type: 'textarea', placeholder: 'در صورت وجود یا عدم وجود توضیح دهید...', required: true }
         ]
@@ -1142,10 +1248,11 @@
           { id: 'rel_duties', label: 'چقدر به واجبات، محرمات و مستحبات دین مقید هستید؟ نام ببرید.', type: 'textarea', required: true },
           {
             id: 'rel_chador',
-            label: '(خانم‌ها) آیا مقید به حجاب کامل مثل چادر هستید؟ و یا برای شما فرقی ندارد؟',
+            label: '(خانم‌ها) آیا به حجاب کامل مثل چادر مقید هستید یا برای شما فرقی ندارد؟',
             type: 'textarea',
+            placeholder: 'ویژه خانم‌ها (برای آقایان تکمیل این فیلد اختیاری است)...',
             required: true,
-            showIf: (st) => st.gender !== 'آقا'
+            requiredIf: (st) => st.gender !== 'آقا'
           },
           { id: 'rel_family_eval', label: 'خانواده‌تان را از لحاظ پایبندی به اعتقادات مذهبی چگونه ارزیابی می‌کنید؟', type: 'textarea', required: true }
         ]
@@ -1331,6 +1438,7 @@
     let state = {};
     let touched = {};
     let submitAttempted = false;
+    let openSections = new Set(); // All sections start collapsed for a clean, calm experience
 
     function loadState() {
       try {
@@ -1361,6 +1469,13 @@
       return true;
     }
 
+    function isSectionRequired(sec) {
+      if (typeof sec.requiredIfSection === 'function') {
+        return sec.requiredIfSection(state);
+      }
+      return true;
+    }
+
     function isFieldVisible(sec, field) {
       if (!isSectionVisible(sec)) return false;
       if (field.type === 'note') return true;
@@ -1370,12 +1485,21 @@
       return true;
     }
 
+    function isFieldRequired(sec, field) {
+      if (field.type === 'note' || !field.required) return false;
+      if (!isSectionVisible(sec) || !isFieldVisible(sec, field)) return false;
+      if (!isSectionRequired(sec)) return false;
+      if (typeof field.requiredIf === 'function') {
+        return field.requiredIf(state);
+      }
+      return true;
+    }
+
     // =========================================================================
     // VALIDATION ENGINE
     // =========================================================================
     function validateField(sec, field) {
-      if (field.type === 'note' || !field.required) return null;
-      if (!isFieldVisible(sec, field)) return null;
+      if (!isFieldRequired(sec, field)) return null;
 
       if (field.type === 'need_row') {
         const chosen = state[field.id + '_name'] || '';
@@ -1453,7 +1577,7 @@
         const sErrors = [];
 
         sec.fields.forEach(field => {
-          if (field.type === 'note' || !field.required || !isFieldVisible(sec, field)) return;
+          if (!isFieldRequired(sec, field)) return;
           sTotal++;
           totalRequired++;
           const err = validateField(sec, field);
@@ -1483,20 +1607,36 @@
 
       SECTIONS.forEach((sec, idx) => {
         const theme = SECTION_THEMES[idx % SECTION_THEMES.length];
+        const isOpen = openSections.has(sec.id);
+        const isLast = idx === SECTIONS.length - 1;
         html += `
-          <section id="${sec.id}" data-section="${sec.id}" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all">
-            <div class="px-5 py-3.5 text-white flex items-center justify-between gap-3" style="background: ${theme.grad};">
+          <section id="${sec.id}" data-section="${sec.id}" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all ${isOpen ? 'section-open ring-2 ring-brand-200/70' : ''}">
+            <div role="button" tabindex="0" data-toggle-sec="${sec.id}" class="accordion-header px-5 py-3.5 text-white flex items-center justify-between gap-3" style="background: ${theme.grad};">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="w-7 h-7 rounded-lg bg-white/20 backdrop-blur-xs flex items-center justify-center font-extrabold text-sm flex-shrink-0">${toPersianDigits(sec.num)}</span>
                 <h2 class="text-base sm:text-lg font-extrabold truncate">${escapeHtml(sec.title)}</h2>
               </div>
-              <span id="badge-${sec.id}" class="text-xs font-bold bg-white/20 px-2.5 py-1 rounded-full flex-shrink-0">۰/۰</span>
+              <div class="flex items-center gap-2 flex-shrink-0">
+                <span id="badge-${sec.id}" class="text-xs font-bold bg-white/20 px-2.5 py-1 rounded-full">۰/۰</span>
+                <span class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center">
+                  <svg class="accordion-chevron w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </span>
+              </div>
             </div>
-            <div class="p-4 sm:p-6">
+            <div class="accordion-body p-4 sm:p-6">
               ${sec.intro ? `<div class="mb-5 p-3.5 rounded-xl bg-blue-50/80 border border-blue-200/80 text-xs sm:text-sm text-slate-700 leading-7">${escapeHtml(sec.intro)}</div>` : ''}
               ${sec.customType === 'needs_priority' ? renderNeedsGuide() : ''}
               <div class="${sec.grid ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'space-y-4'}">
                 ${sec.fields.map(field => renderField(sec, field)).join('')}
+              </div>
+              <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <button type="button" data-close-sec="${sec.id}" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 text-xs font-bold transition cursor-pointer">
+                  بستن این بخش
+                </button>
+                <button type="button" data-next-sec="${sec.id}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-l from-brand-700 to-tealx-600 text-white text-xs font-bold shadow-sm hover:opacity-95 transition cursor-pointer">
+                  <span>${isLast ? 'بستن بخش آخر و بررسی نهایی' : 'تأیید، بستن و باز کردن بخش بعدی'}</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                </button>
               </div>
             </div>
           </section>
@@ -1530,7 +1670,7 @@
       }
 
       const spanClass = sec.grid && field.fullWidth ? 'md:col-span-2' : '';
-      const reqStar = field.required ? '<span class="text-rose-600 font-bold mr-0.5">*</span>' : '';
+      const reqStar = `<span id="req-star-${field.id}" class="text-rose-600 font-bold mr-0.5">*</span>`;
 
       let inputHtml = '';
 
@@ -1724,7 +1864,10 @@
         const sStat = stats.sectionStats[sec.id];
         const badgeEl = document.getElementById(`badge-${sec.id}`);
         if (badgeEl && sStat) {
-          if (sStat.done === sStat.total && sStat.total > 0) {
+          if (!isSectionRequired(sec)) {
+            badgeEl.textContent = `اختیاری (ویژه ${sec.genderTag === 'آقا' ? 'آقایان' : 'خانم‌ها'})`;
+            badgeEl.className = 'text-xs font-bold bg-white/25 text-white px-2.5 py-1 rounded-full flex-shrink-0';
+          } else if (sStat.done === sStat.total && sStat.total > 0) {
             badgeEl.textContent = `تکمیل ✓ (${toPersianDigits(sStat.done)}/${toPersianDigits(sStat.total)})`;
             badgeEl.className = 'text-xs font-bold bg-emerald-500 text-white px-2.5 py-1 rounded-full flex-shrink-0 shadow-xs';
           } else {
@@ -1739,6 +1882,15 @@
           if (!wrap) return;
           const fVis = isFieldVisible(sec, field);
           wrap.classList.toggle('hidden', !fVis);
+
+          const reqStarEl = document.getElementById(`req-star-${field.id}`);
+          if (reqStarEl) {
+            const reqNow = isFieldRequired(sec, field);
+            reqStarEl.textContent = reqNow ? '*' : '(اختیاری)';
+            reqStarEl.className = reqNow
+              ? 'text-rose-600 font-bold mr-0.5'
+              : 'text-[11px] font-medium text-slate-400 mr-1';
+          }
 
           const errEl = document.getElementById(`err-${field.id}`);
           const errMsg = validateField(sec, field);
@@ -1811,17 +1963,116 @@
       mobileNav.innerHTML = itemsHtml;
     }
 
-    // Delegate jump-to-section buttons
+    function setSectionOpen(secId, shouldOpen) {
+      const el = document.getElementById(secId);
+      if (!el) return;
+      if (shouldOpen) {
+        openSections.add(secId);
+        el.classList.add('section-open', 'ring-2', 'ring-brand-200/70');
+      } else {
+        openSections.delete(secId);
+        el.classList.remove('section-open', 'ring-2', 'ring-brand-200/70');
+      }
+    }
+
+    function scrollToSection(secId) {
+      const el = document.getElementById(secId);
+      if (el) {
+        const y = el.getBoundingClientRect().top + window.scrollY - 125;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      }
+    }
+
+    function findNextSectionId(currentSecId) {
+      const idx = SECTIONS.findIndex(s => s.id === currentSecId);
+      if (idx < 0) return null;
+      // Prefer the next required section; if none, fall back to immediate next
+      for (let i = idx + 1; i < SECTIONS.length; i++) {
+        if (isSectionVisible(SECTIONS[i]) && isSectionRequired(SECTIONS[i])) {
+          return SECTIONS[i].id;
+        }
+      }
+      return null;
+    }
+
+    function closeAndAutoOpenNext(secId, requireValidBeforeAdvance) {
+      const sec = SECTIONS.find(s => s.id === secId);
+      if (!sec) return;
+      const stats = getFormStats();
+      const sStat = stats.sectionStats[secId];
+      const isComplete = !isSectionRequired(sec) || (sStat && sStat.errors.length === 0);
+
+      if (requireValidBeforeAdvance && !isComplete) {
+        sec.fields.forEach(f => {
+          if (isFieldRequired(sec, f)) touched[f.id] = true;
+        });
+        syncAllUI();
+        showToast(`لطفاً ${toPersianDigits(sStat.errors.length)} فیلد باقی‌مانده در «${sec.title}» را تکمیل کنید.`, 'error');
+        const firstErr = sStat.errors[0];
+        if (firstErr) {
+          const targetEl = document.getElementById(`wrap-${firstErr.fieldId}`);
+          if (targetEl) {
+            const y = targetEl.getBoundingClientRect().top + window.scrollY - 140;
+            window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+          }
+        }
+        return;
+      }
+
+      setSectionOpen(secId, false);
+      if (isComplete) {
+        const nextId = findNextSectionId(secId);
+        if (nextId) {
+          setSectionOpen(nextId, true);
+          setTimeout(() => scrollToSection(nextId), 80);
+        } else {
+          const submitBtn = document.getElementById('btn-final-submit');
+          if (submitBtn) submitBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    }
+
+    // Delegate jump-to-section & accordion buttons
     document.addEventListener('click', (e) => {
       const jumpBtn = e.target.closest('[data-jump-sec]');
       if (jumpBtn) {
         const secId = jumpBtn.dataset.jumpSec;
         closeMobileDrawer();
-        const el = document.getElementById(secId);
-        if (el) {
-          const y = el.getBoundingClientRect().top + window.scrollY - 125;
-          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        setSectionOpen(secId, true);
+        setTimeout(() => scrollToSection(secId), 60);
+        return;
+      }
+
+      const toggleHdr = e.target.closest('[data-toggle-sec]');
+      if (toggleHdr) {
+        const secId = toggleHdr.dataset.toggleSec;
+        if (openSections.has(secId)) {
+          // If completed when user closes it, auto-open next section!
+          closeAndAutoOpenNext(secId, false);
+        } else {
+          setSectionOpen(secId, true);
+          setTimeout(() => scrollToSection(secId), 60);
         }
+        return;
+      }
+
+      const closeBtn = e.target.closest('[data-close-sec]');
+      if (closeBtn) {
+        closeAndAutoOpenNext(closeBtn.dataset.closeSec, false);
+        return;
+      }
+
+      const nextBtn = e.target.closest('[data-next-sec]');
+      if (nextBtn) {
+        closeAndAutoOpenNext(nextBtn.dataset.nextSec, true);
+        return;
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-toggle-sec]')) {
+        e.preventDefault();
+        e.target.click();
       }
     });
 
@@ -1837,6 +2088,7 @@
       if (stats.errors.length > 0) {
         showToast(`هنوز ${toPersianDigits(stats.errors.length)} فیلد الزامی باقی مانده است. لطفاً آن‌ها را تکمیل کنید.`, 'error');
         const firstErr = stats.errors[0];
+        setSectionOpen(firstErr.secId, true);
         const targetEl = document.getElementById(`wrap-${firstErr.fieldId}`);
         if (targetEl) {
           const y = targetEl.getBoundingClientRect().top + window.scrollY - 140;
@@ -1871,6 +2123,14 @@
 
       SECTIONS.forEach((sec, idx) => {
         if (!isSectionVisible(sec)) return;
+        // If opposite-gender optional section has no answers, omit it cleanly from the individual PDF
+        if (!isSectionRequired(sec)) {
+          const hasAnyAnswer = sec.fields.some(f => {
+            const v = state[f.id];
+            return Array.isArray(v) ? v.length > 0 : (v !== undefined && v !== null && String(v).trim() !== '');
+          });
+          if (!hasAnyAnswer) return;
+        }
         const theme = SECTION_THEMES[idx % SECTION_THEMES.length];
 
         let bodyHtml = '';
@@ -2054,7 +2314,7 @@
           </div>
 
           <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 leading-5">
-            <strong>نکته برای روش اول (Save as PDF):</strong> در پنجره چاپ مرورگر، گزینه <strong>Destination / مقصد</strong> را روی <strong>Save as PDF</strong> قرار دهید. به لطف تنظیمات <code>@page { margin: 0 }</code> و <code>print-color-adjust: exact</code>، لینک بالای صفحه حذف و تمام رنگ‌ها حفظ می‌شوند (در صورت نیاز تیک «Background graphics» را فعال نگه دارید).
+            <strong>نکته برای چاپ / Save as PDF:</strong> در پنجره چاپ مرورگر، مقصد را روی <strong>Save as PDF</strong> بگذارید، تیک <strong>Background graphics</strong> را روشن و تیک <strong>Headers and footers</strong> را خاموش نگه دارید تا هیچ آدرس URL چاپ نشود و هدر، فوتر و شماره صفحات فارسی (<code>صفحه ۱ از ...</code>) در قطع A4 با حاشیه استاندارد ذخیره شوند.
           </div>
         </div>
       `;
@@ -2097,10 +2357,15 @@
       const element = document.getElementById('pdf-doc-root');
       const safeName = (state.full_name || 'premarital-form').replace(/[^\u0600-\u06FFa-zA-Z0-9_-]+/g, '_');
 
+      const prevRootPadding = element.style.padding;
+      const prevRootWidth = element.style.width;
+      element.style.padding = '0';
+      element.style.width = '184mm';
+
       try {
-        await window.html2pdf()
+        const worker = window.html2pdf()
           .set({
-            margin: 0,
+            margin: [16, 13, 18, 13],
             filename: `کاربرگ_پیش_از_ازدواج_${safeName}.pdf`,
             image: { type: 'jpeg', quality: 0.96 },
             html2canvas: { scale: 1.6, useCORS: true, logging: false, backgroundColor: '#ffffff' },
@@ -2108,11 +2373,43 @@
             pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
           })
           .from(element)
-          .save();
-        showToast('فایل PDF رنگی شما با موفقیت دانلود شد!', 'success');
+          .toPdf();
+
+        const pdf = await worker.get('pdf');
+        const totalPages = pdf.internal.getNumberOfPages();
+        const pageW = pdf.internal.pageSize.getWidth();
+        const pageH = pdf.internal.pageSize.getHeight();
+
+        for (let i = 1; i <= totalPages; i++) {
+          pdf.setPage(i);
+          // Top subtle header divider on pages 2..N
+          if (i > 1) {
+            pdf.setDrawColor(203, 213, 225);
+            pdf.setLineWidth(0.3);
+            pdf.line(13, 12, pageW - 13, 12);
+            pdf.setFontSize(8);
+            pdf.setTextColor(71, 85, 105);
+            pdf.text('Asayesh Counseling Center - Premarital Worksheet', pageW - 13, 9.5, { align: 'right' });
+          }
+          // Bottom official divider & exact page number on EVERY page
+          pdf.setDrawColor(203, 213, 225);
+          pdf.setLineWidth(0.3);
+          pdf.line(13, pageH - 13, pageW - 13, pageH - 13);
+          pdf.setFontSize(8.5);
+          pdf.setTextColor(30, 58, 138);
+          pdf.text(`${i} / ${totalPages}`, 13, pageH - 8.5, { align: 'left' });
+          pdf.setFontSize(8);
+          pdf.setTextColor(100, 116, 139);
+          pdf.text('Dr. M. H. Asayesh (License: 4828)', pageW - 13, pageH - 8.5, { align: 'right' });
+        }
+
+        pdf.save(`کاربرگ_پیش_از_ازدواج_${safeName}.pdf`);
+        showToast('فایل PDF رنگی و شماره‌گذاری‌شده شما با موفقیت دانلود شد!', 'success');
       } catch (err) {
         showToast('در دانلود مستقیم خطایی رخ داد؛ لطفاً از دکمه «ذخیره PDF با کیفیت برداری» استفاده کنید.', 'error');
       } finally {
+        element.style.padding = prevRootPadding;
+        element.style.width = prevRootWidth;
         sheet.style.display = prevDisplay;
         sheet.style.position = '';
         sheet.style.left = '';
@@ -2405,6 +2702,12 @@
       document.getElementById('btn-header-submit').addEventListener('click', handleFormSubmit);
       document.getElementById('btn-demo-fill').addEventListener('click', fillDemoData);
       document.getElementById('btn-reset-form').addEventListener('click', openResetConfirmModal);
+      document.getElementById('btn-expand-all').addEventListener('click', () => {
+        SECTIONS.forEach(s => setSectionOpen(s.id, true));
+      });
+      document.getElementById('btn-collapse-all').addEventListener('click', () => {
+        SECTIONS.forEach(s => setSectionOpen(s.id, false));
+      });
 
       document.getElementById('btn-mobile-sections').addEventListener('click', openMobileDrawer);
       document.getElementById('btn-close-drawer').addEventListener('click', closeMobileDrawer);
